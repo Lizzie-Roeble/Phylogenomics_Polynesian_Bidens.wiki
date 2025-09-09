@@ -1,11 +1,11 @@
 
-## Overview
+# Overview
 
 This document contains notes and code for running the Pacific *Bidens* bioinformatics.
 
 **Dataset:** *Bidens* pilot samples. Full 150+ Pacific *Bidens* dataset planned for late autumn 2025. 
 
-### HybSeq Intro
+## HybSeq Intro
 
 **Hyb-Seq** (Hybridization-based target enrichment followed by high-throughput sequencing) is a powerful approach for generating genomic data from many loci across multiple samples. It combines targeted sequencing of specific genes (often 100s to 1000s) with genome skimming of off-target reads, enabling both phylogenomic and plastid genome analyses from the same library preparation.
 
