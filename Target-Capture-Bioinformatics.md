@@ -1,5 +1,4 @@
 
-# Target Capture Bioinformatics
 ## Overview
 
 This document contains notes and code for running the Pacific *Bidens* bioinformatics.
