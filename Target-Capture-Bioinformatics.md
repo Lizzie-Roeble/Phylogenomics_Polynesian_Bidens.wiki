@@ -1,0 +1,223 @@
+# Overview
+
+This document contains notes and code for running the Pacific *Bidens* bioinformatics.
+
+**Dataset:** *Bidens* pilot samples. Full 150+ Pacific *Bidens* dataset planned for late autumn 2025. 
+
+## HybSeq Intro
+
+**Hyb-Seq** (Hybridization-based target enrichment followed by high-throughput sequencing) is a powerful approach for generating genomic data from many loci across multiple samples. It combines targeted sequencing of specific genes (often 100s to 1000s) with genome skimming of off-target reads, enabling both phylogenomic and plastid genome analyses from the same library preparation.
+
+Key publications:
+* Weitemier et al. (2014). Hyb-Seq: Combining Target Enrichment and Genome Skimming for Plant Phylogenomics. _Applications in Plant Sciences_, _2_(9), 1400042. https://doi.org/10.3732/apps.1400042
+* Dodsworth et al. (2019). Hyb-Seq for Flowering Plant Systematics. _Trends in Plant Science_, _24_(10), 887–891. https://doi.org/10.1016/j.tplants.2019.07.011
+* Johnson et al. (2019). A Universal Probe Set for Targeted Sequencing of 353 Nuclear Genes from Any Flowering Plant Designed Using k-Medoids Clustering. _Systematic Biology_, _68_(4), 594–606. https://doi.org/10.1093/sysbio/syy086
+* Forrest et al. (2019). The Limits of Hyb-Seq for Herbarium Specimens: Impact of Preservation Techniques. _Frontiers in Ecology and Evolution_, _7_, 439. https://doi.org/10.3389/fevo.2019.00439
+
+Helpful resources: 
+- HybPiper: 
+  - GitHub: [https://github.com/mossmatters/HybPiper](https://github.com/mossmatters/HybPiper). Includes installation instructions, running examples, paralog handling, and output explanations.
+
+Basic Hyb-Seq Bioinformatics Workflow
+
+QC & Trim → Assemble & Extract (HybPiper) → Paralogy Check → Align → Clean → Build Phylogeny
+1. QC & Trim – Check raw read quality, remove adapters/low-quality bases.  
+   _Tools:_ `trimmomatic` `fastqc`, `multiqc`, `fastp`
+2. Assemble & Extract Targets – Map reads to target references, assemble contigs, extract exon/intron sequences.  
+   _Tools:_ `HybPiper` (does assembly, extraction, and paralog detection in one step); `Phluce` (extraction, matching, and alignment for ultraconserved element workflows)
+3. Paralogy Check & Resolution – Review `paralog_report.txt` from HybPiper to identify loci with multiple high-coverage copies; choose to keep main copy, inspect, or remove from downstream analyses. 
+   *Paralogy Resolution*: `ParaGone`
+4. Align – Align recovered sequences for each locus.  
+   _Tools:_ - `MAFFT` (fast and accurate multiple alignment); `PRANK`; `MUSCLE` 
+5. Clean – Trim poorly aligned regions and filter out low-quality or paralogous loci.  
+   _Tools:_ `trimAl`; `AMAS` (alignment manipulation and statistics)
+6. Build Phylogeny – Concatenate loci or use coalescent methods to infer species trees.  
+   _Tools:_ Concatenated: `IQ-TREE`, `RAxML-NG`, `PhyML`; Coalescent: `ASTRAL`, `SVDquartets`.
+
+# Koa Cluster
+
+Koa is the University of Hawai‘i (UH) high performance computing (HPC) cluster. 
+
+Koa login links:  
+* Koa web portal: [[koa.its.hawaii.edu](http://koa.its.hawaii.edu/)]([http://koa.its.hawaii.edu/](http://koa.its.hawaii.edu/))  
+* ssh [username@koa.its.hawaii.edu](mailto:username@koa.its.hawaii.edu) → password → 2 factor  
+
+Wiki: [https://uhawaii.atlassian.net/wiki/spaces/HPC/](https://uhawaii.atlassian.net/wiki/spaces/HPC/)
+
+## Setting up modules on Koa
+
+Set up software and modules on the cluster.
+
+First make a directory for all software in personal home directory:
+
+```
+mkdir /home/$USER/software
+```
+
+### Install miniconda
+
+Miniconda is a lightweight version of Anaconda, a Python distribution that includes the `conda` package manager. Using Miniconda allows you to install and manage your own Python environments in your home directory without needing administrative (sudo) access. On this cluster, `zsh` is preferred over `bash` because the standard bash startup files are restricted and cannot be modified reliably; initializing conda in zsh ensures that the `conda` command and environments are correctly recognized.
+
+Load zsh. Switch to zsh because conda cannot be reliably initialized in bash on this cluster.
+
+```
+module load tools/zsh
+```
+
+Start an interactive session on a compute node. 
+
+```
+srun -p sandbox --mem=6G -c 2 -t 1:00:00 --pty zsh
+```
+
+Download and install Miniconda.
+- Accept the license.
+- Install to the default location (`$HOME/miniconda3`).
+- **Important:** When asked _“Do you wish to update your shell profile?”_, answer _no_ to avoid sudo errors.
+
+```
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh
+```
+
+Initialize conda manually for zsh. This sets up conda in your `~/.zshrc`.
+
+```
+$HOME/miniconda3/condabin/conda init zsh
+```
+
+Re-load zsh to apply changes
+
+```
+exec zsh
+```
+
+Check conda worked
+
+```
+conda --version
+```
+
+### Install Hybpiper
+
+HybPiper is a Python-based bioinformatics pipeline designed to assemble target gene sequences from Hyb-Seq data. It takes raw sequencing reads and maps them to a set of reference target sequences, extracting coding sequences and introns for downstream phylogenetic or genomic analyses. HybPiper handles challenges like multiple paralogs by identifying the best matching sequences and provides summary statistics for each sample. Using HybPiper in a dedicated conda environment ensures that all dependencies — such as Biopython, samtools, BWA, Exonerate, and SPAdes — are correctly installed and isolated, making analyses reproducible and easier to manage on HPC clusters.
+
+Load zsh:
+- The cluster restricts bash startup files, so zsh is required for conda initialization
+
+```
+module load tools/zsh
+```
+
+Start an interactive compute session:
+
+```
+srun -p sandbox --mem=6G -c 2 -t 1:00:00 --pty zsh
+```
+
+Initialize conda: 
+
+```
+source $HOME/miniconda3/etc/profile.d/conda.sh
+conda --version   # check that conda is recognized
+```
+
+Create a dedicated environment for HybPiper (only done once):
+
+```
+mkdir -p $HOME/software/hybpiper
+conda create -p $HOME/software/hybpiper python=3.9
+```
+
+Activate the environment:
+
+```
+conda activate $HOME/software/hybpiper
+```
+
+Add conda channels (only once)
+
+```
+conda config --add channels defaults
+conda config --add channels bioconda
+conda config --add channels conda-forge
+conda config --set channel_priority strict
+```
+
+Install Hybpiper
+
+```
+conda install hybpiper
+```
+
+Check the install:
+
+```
+hybpiper check_dependencies
+hybpiper assemble -h
+```
+
+Example of running hybpiper in a job script:
+
+```
+#!/bin/bash
+#SBATCH -p sandbox          # partition
+#SBATCH --mem=6G            # memory
+#SBATCH -c 2                # CPU cores
+#SBATCH -t 1:00:00          # time limit
+
+# Initialize conda (path to your miniconda installation)
+source $HOME/miniconda3/etc/profile.d/conda.sh
+
+# Activate your HybPiper environment
+conda activate $HOME/software/hybpiper
+
+# Your commands here
+hybpiper assemble ...
+
+```
+
+### Preprocessing Environment Setup (Trimming & QC)
+
+Before running any HybSeq analyses, raw sequencing reads must be cleaned and quality-checked. This includes trimming adapters, filtering low-quality bases, and generating quality reports. To keep the workflow organized and reproducible, we create a dedicated **preprocessing environment** using Conda. Basically we want to avoid conflicts and make it easier to share or recreate. 
+
+Useful preprocessing software
+- Trimmomatic (adapter trimming and quality filtering)
+- FastQC (per-sample quality checks),
+- MultiQC (aggregated QC reports)
+
+Start a compute session. Load zsh (needed for conda on this cluster) and start an interactive compute session>
+
+```
+module load tools/zsh
+srun -p sandbox --mem=6G -c 2 -t 1:00:00 --pty zsh
+```
+
+Initialize conda. Ensure your Miniconda installation is recognized in zsh/:
+
+```
+source $HOME/miniconda3/etc/profile.d/conda.sh
+conda --version   # verify conda works
+```
+
+Create the preprocessing environment. Make a dedicated environment for preprocessing tools (FastQC, Trimmomatic, etc.):
+
+```
+conda create -p $HOME/software/preprocessing python=3.11 trimmomatic fastqc multiqc
+```
+
+Activate the environment:
+
+```
+conda activate $HOME/software/preprocessing
+```
+
+Test that all tools are working:
+
+```
+conda list # See all installed packages 
+trimmomatic -version 
+fastqc --version 
+multiqc --version 
+```
+
