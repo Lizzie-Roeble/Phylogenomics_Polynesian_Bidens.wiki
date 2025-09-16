@@ -221,3 +221,119 @@ fastqc --version
 multiqc --version 
 ```
 
+### Phylogenetics 
+
+TBW
+
+
+# Preparation
+
+## Setting up project directory
+
+**Working in the scratch directory**
+
+On most HPC clusters, you should not (or cannot) run jobs directly in your home directory — it’s small and often backed up, so it will fill up quickly and slow things down. Instead, use the scratch directory. 
+
+Here is the Koa wiki page detailing the storage options: [Storage Systems - High Performance Computing - Confluence](https://uhawaii.atlassian.net/wiki/spaces/HPC/pages/1112604696/Storage+Systems)
+
+Important note: Koa purges (removed) files on scratch after 90 days…so save your files!
+
+Tip: Your scratch directory sits `/mnt/lustre/koa/scratch/${USER}` but can be accessed with the symlink `~/koa_scratch/`
+
+**Project directory structure**
+
+We will keep all our files organized in a single, consistent project structure. This makes it easy to follow the workflow, share results, and troubleshoot issues.
+
+Below is the directory structure for this project:
+
+````
+Bidens_phylogenomics/
+├── scripts/                             # All helper scripts from GitHub
+├── data/
+│   ├── namelists/                       # Sample name lists
+│   │   └── namelist.txt
+│   ├── target_files/                    # HybPiper target files 
+│   │   ├── targets_comp1061.fasta
+│   │   ├── targets_mega353_asterales.fasta
+│   │   └── targets_mega353_comp1061.fasta
+│   ├── 0_raw_sequences/                 # Raw FASTQ files (copied here before trimming)
+│   ├── 1_trimmed/                       # Trimmed FASTQs
+│   │   ├── paired/
+│   │   └── unpaired/
+│   ├── 2_Hybpiper/                      # HybPiper outputs
+│   ├── 2_Hybpiper_summary/              # HybPiper summary stats
+│   ├── 2_Hybpiper_sequences/            # Recovered gene sequences
+│   ├── 2_Hybpiper_paralogs/             # Detected paralogs
+│   ├── 3_Paralogy_resolution/           # Paralogy resolution
+│   ├── 4_Alignments/                    # Sequence alignments
+│   │   ├── Hybpiper/
+│   │   ├── Paralogs/
+│   │   └── Paragone/
+│   │       ├── PF/                      # Paralog-free (PF) datasets
+│   │       └── MO/                      # Multi-ortholog (MO) datasets
+│   └── 5_Phylogeny_coalescent/          # Gene trees & species tree inference
+│       ├── Hybpiper/
+│       │   ├── Gene_trees/
+│       │   └── Species_tree/
+│       ├── Paralogs/
+│       │   ├── Gene_trees/
+│       │   └── Species_tree/
+│       └── Paragone/
+│           ├── Gene_trees/
+│           │   ├── PF/
+│           │   └── MO/
+│           └── Species_tree/
+│               ├── PF/
+│               └── MO/
+
+````
+
+This structure keeps the workflow organized by major steps: raw data, trimming, gene recovery, paralogy handling, alignments, and phylogenetics.
+
+**Initial setup**
+
+1. Create directories. 
+
+Run this once to set up the structure:
+
+```
+mkdir -p Bidens_phylogenomics/{scripts,data/{namelists,target_files,0_raw_sequences,1_trimmed/{paired,unpaired},2_Hybpiper,2_Hybpiper_summary,2_Hybpiper_sequences,2_Hybpiper_paralogs,3_Paralogy_resolution,4_Alignments/{Hybpiper,Paralogs,Paragone/{PF,MO}},5_Phylogeny_coalescent/{Hybpiper/{Gene_trees,Species_tree},Paralogs/{Gene_trees,Species_tree},Paragone/{Gene_trees/{PF,MO},Species_tree/{PF,MO}}}}}
+```
+
+2. Upload scripts
+
+All helper scripts for running this pipeline are stored in the `/scripts/` directory of this GitHub repository. The input misc files (sample name lists and cleaned target files) are stored in `/resources/`.
+
+There are two ways to get them onto the cluster:
+
+Option 1: Clone the GitHub repo
+
+```
+git clone https://github.com/Lizzie-Roeble/Phylogenomics_Polynesian_Bidens.git
+```
+
+Option 2: Download manually
+
+Download the repository as a ZIP from GitHub and upload to the cluster. Once you have the files, copy them into your project directory in the correct locations:
+
+```
+# Copy scripts
+cp -r Phylogenomics_Polynesian_Bidens/scripts Bidens_phylogenomics/
+
+# Copy resources (namelist + target files) into /data
+cp Phylogenomics_Polynesian_Bidens/resources/namelist.txt Bidens_phylogenomics/data/namelists/
+cp Phylogenomics_Polynesian_Bidens/resources/*.fasta Bidens_phylogenomics/data/target_files/
+
+
+```
+
+4. Prepare the namelist
+
+`namelist.txt`  is a file containing the list of sample names, one per line. A template `namelist.txt` is provided in the GitHub repo under `/resources/.`  This namelist file has all the Bidens pilot samples. 
+
+If you are running the pilot, no changes needed. Otherwise, update with the sample names for the current project. 
+
+5. Target files note 
+
+Target FASTA files are provided as starting points here, but we will update and improve them in the next section before running HybPiper.
+
