@@ -177,6 +177,14 @@ hybpiper assemble ...
 
 ```
 
+Also install scipy and pandas into the hybpiper environment: 
+
+```
+conda install scipy
+conda install pandas
+```
+
+
 ### Preprocessing Environment Setup (Trimming & QC)
 
 Before running any HybSeq analyses, raw sequencing reads must be cleaned and quality-checked. This includes trimming adapters, filtering low-quality bases, and generating quality reports. To keep the workflow organized and reproducible, we create a dedicated **preprocessing environment** using Conda. Basically we want to avoid conflicts and make it easier to share or recreate. 
@@ -336,4 +344,122 @@ If you are running the pilot, no changes needed. Otherwise, update with the samp
 5. Target files note 
 
 Target FASTA files are provided as starting points here, but we will update and improve them in the next section before running HybPiper.
+
+
+Improving the target file
+
+Expanding and fixing the reference target file has been shown to be an important process in the read mapping step with Hybpiper (https://bsapubs.onlinelibrary.wiley.com/doi/10.1002/aps3.11420). Chris Jackson has expanded the angio353 target file (mega353) and developed some useful tools to improve/expand target files, check reading frame, check for stop codons, and remove low-complexity loci that significantly slow down the read mapping assembly. 
+
+Resources and references: 
+* HybPiper wiki:
+  * ~[Fixing and filtering target files](https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file)~
+  * ~[check_targetfile](https://github.com/mossmatters/HybPiper/wiki/Full-pipeline-parameters#70-hybpiper-check_targetfile)~
+  * ~[fix_targetfile](https://github.com/mossmatters/HybPiper/wiki/Full-pipeline-parameters#80-hybpiper-fix_targetfile)~
+* Chris Jackson’s ~[NewTargets repository](https://github.com/chrisjackson-pellicle/NewTargets)~
+
+The samples for the *Bidens* pilot data were dual-capture with the Asteraceae-specific bait kit (Comp1061) and Angiosperm-wide bait kit (angio353). So we have two target reference files for each. 
+
+**Target files in this repository:** 
+Original target files:
+* `comp1061_hybpiper_reference.fasta` (Asteraceae-specific, compositae1061 loci)
+* `angio353_hybpiper_reference.fasta` (standard Angiosperms353 set)
+
+Improved target files (we will generate by following this section):
+* `mega353_asterales_fixed.fasta`
+* `comp1061_hybpiper_reference_fixed.fasta`
+* `targets_mega353_comp1061.fasta` (combined set for downstream HybPiper runs)
+
+The Github repo includes the originals AND the improved for reference and use (provided under `/resources/`). The key cleaned target file is `targets_mega353_comp1061.fasta` which includes the cleaned angio353 loci filtered to Asterales and the cleaned comp1061 loci. Below is a step-by-step run through of how that file was generated. 
+
+**Step 1. Set up environment (on Koa)**
+
+```
+mkdir -p ~/koa_scratch/Bidens_phylogenomics/target_file_improvement
+cd ~/koa_scratch/Bidens_phylogenomics/target_file_improvement
+```
+
+Load required hybpiper environment with:
+
+````
+module load tools/zsh
+srun -p sandbox --mem=6G -c 2 -t 1:00:00 --pty zsh
+
+source $HOME/miniconda3/etc/profile.d/conda.sh
+conda activate $HOME/software/hybpiper
+````
+
+**Step 2. Improve the 353 targets with the filtered mega353 target file**
+
+Chris Jackson’s ~[NewTargets](https://github.com/chrisjackson-pellicle/NewTargets)~ repository contains an expanded mega353.fasta. We will filter it for Asterales.
+
+Download the NewTargets repository and unzip the mega353 fasta
+
+```
+git clone https://github.com/chrisjackson-pellicle/NewTargets.git
+cd NewTargets
+unzip mega353.fasta.zip
+```
+
+Next make a select file to select for the Asterales targets. More info at Chris Jackson’s [wiki](https://github.com/chrisjackson-pellicle/NewTargets/wiki/filter_mega353.py:-filtering-the-mega353.fasta-target-file)
+
+```
+echo -e "[Order]\nAsterales" > select_Asterales.txt
+```
+
+Filter the mega353 script to add sequences from Asterales to the standard 353 target sequences:
+
+```
+python3 filter_mega353.py mega353.fasta select_Asterales.txt -filtered_target_file mega353_asterales.fasta -report_filename mega353_asterales_report.csv
+```
+
+**Step 3. Check the target file (for low complexity regions)**
+
+Next, check for any issues with the target files. See HybPiper [troubleshooting wiki]([Troubleshooting, common issues, and recommendations](https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file)) for details on this step. 
+
+mega353_asterales:
+
+```
+hybpiper check_targetfile -t_dna mega353_asterales.fasta  
+```
+
+Results: 
+* 
+
+comp1061:
+
+```
+# copy the orginal comp1061 reference file into this directory where we are working on the improvement..just to stay organized
+cp ../../data/target_files/comp1061_hybpiper_reference.fasta
+
+# check file
+hybpiper check_targetfile -t_dna comp1061_hybpiper_reference.fasta
+```
+
+Results:
+* 
+
+**Step 4. Fix the target files**
+
+mega353_asterales 
+
+Note: The `.ctl` file, as output by the command "hybpiper check_targetfile". Replace with correct file name.
+
+```
+# update .ctl file
+hybpiper fix_targetfile --targetfile_dna mega353_asterales.fasta fix_targetfile_<date_time>.ctl --allow_gene_removal
+```
+
+comp1061 
+
+```
+# update .ctl file
+hybpiper fix_targetfile --targetfile_dna comp1061_hybpiper_reference.fasta fix_targetfile_<date_time>.ctl --allow_gene_removal
+```
+
+Combine the `mega353_asterales_fixed.fasta` with `comp1061_fixed.fasta` => `targets_mega353_comp1061.fasta` 
+
+```
+cat comp1061_hybpiper_reference_fixed.fasta mega353_asterales_fixed.fasta > targets_mega353_comp1061.fasta
+```
+
 
