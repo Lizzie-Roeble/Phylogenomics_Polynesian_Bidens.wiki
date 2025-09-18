@@ -344,7 +344,7 @@ If you are running the pilot, no changes needed. Otherwise, update with the samp
 Target FASTA files are provided as starting points here, but we will update and improve them in the next section before running HybPiper.
 
 
-Improving the target file
+## Improving the target file
 
 Expanding and fixing the reference target file has been shown to be an important process in the read mapping step with Hybpiper (https://bsapubs.onlinelibrary.wiley.com/doi/10.1002/aps3.11420). Chris Jackson has expanded the angio353 target file (mega353) and developed some useful tools to improve/expand target files, check reading frame, check for stop codons, and remove low-complexity loci that significantly slow down the read mapping assembly. 
 
