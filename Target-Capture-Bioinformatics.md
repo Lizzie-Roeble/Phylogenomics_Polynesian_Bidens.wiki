@@ -331,8 +331,6 @@ cp -r Phylogenomics_Polynesian_Bidens/scripts Bidens_phylogenomics/
 # Copy resources (namelist + target files) into /data
 cp Phylogenomics_Polynesian_Bidens/resources/namelist.txt Bidens_phylogenomics/data/namelists/
 cp Phylogenomics_Polynesian_Bidens/resources/*.fasta Bidens_phylogenomics/data/target_files/
-
-
 ```
 
 4. Prepare the namelist
@@ -352,10 +350,10 @@ Expanding and fixing the reference target file has been shown to be an important
 
 Resources and references: 
 * HybPiper wiki:
-  * ~[Fixing and filtering target files](https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file)~
-  * ~[check_targetfile](https://github.com/mossmatters/HybPiper/wiki/Full-pipeline-parameters#70-hybpiper-check_targetfile)~
-  * ~[fix_targetfile](https://github.com/mossmatters/HybPiper/wiki/Full-pipeline-parameters#80-hybpiper-fix_targetfile)~
-* Chris Jackson’s ~[NewTargets repository](https://github.com/chrisjackson-pellicle/NewTargets)~
+  * [Fixing and filtering target files](https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file)
+  * [check_targetfile](https://github.com/mossmatters/HybPiper/wiki/Full-pipeline-parameters#70-hybpiper-check_targetfile)
+  * [fix_targetfile](https://github.com/mossmatters/HybPiper/wiki/Full-pipeline-parameters#80-hybpiper-fix_targetfile)
+* Chris Jackson’s [NewTargets repository](https://github.com/chrisjackson-pellicle/NewTargets)
 
 The samples for the *Bidens* pilot data were dual-capture with the Asteraceae-specific bait kit (Comp1061) and Angiosperm-wide bait kit (angio353). So we have two target reference files for each. 
 
@@ -390,7 +388,7 @@ conda activate $HOME/software/hybpiper
 
 **Step 2. Improve the 353 targets with the filtered mega353 target file**
 
-Chris Jackson’s ~[NewTargets](https://github.com/chrisjackson-pellicle/NewTargets)~ repository contains an expanded mega353.fasta. We will filter it for Asterales.
+Chris Jackson’s [NewTargets](https://github.com/chrisjackson-pellicle/NewTargets) repository contains an expanded mega353.fasta. We will filter it for Asterales.
 
 Download the NewTargets repository and unzip the mega353 fasta
 
@@ -414,7 +412,7 @@ python3 filter_mega353.py mega353.fasta select_Asterales.txt -filtered_target_fi
 
 **Step 3. Check the target file (for low complexity regions)**
 
-Next, check for any issues with the target files. See HybPiper [troubleshooting wiki]([Troubleshooting, common issues, and recommendations](https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file)) for details on this step. 
+Next, check for any issues with the target files. See HybPiper [troubleshooting(https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file) wiki for details on this step. 
 
 mega353_asterales:
 
