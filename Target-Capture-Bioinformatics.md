@@ -412,29 +412,23 @@ python3 filter_mega353.py mega353.fasta select_Asterales.txt -filtered_target_fi
 
 **Step 3. Check the target file (for low complexity regions)**
 
-Next, check for any issues with the target files. See HybPiper [troubleshooting(https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file) wiki for details on this step. 
+Next, check for any issues with the target files. See HybPiper [troubleshooting wiki](https://github.com/mossmatters/HybPiper/wiki/Troubleshooting,-common-issues,-and-recommendations#14-fixing-and-filtering-your-target-file) for details on this step. 
 
 mega353_asterales:
 
 ```
-hybpiper check_targetfile -t_dna mega353_asterales.fasta  
+hybpiper check_targetfile -t_dna mega353_asterales.fasta
 ```
-
-Results: 
-* 
 
 comp1061:
 
 ```
 # copy the orginal comp1061 reference file into this directory where we are working on the improvement..just to stay organized
-cp ../../data/target_files/comp1061_hybpiper_reference.fasta
+cp ../../data/target_files/comp1061_hybpiper_reference.fasta .
 
 # check file
 hybpiper check_targetfile -t_dna comp1061_hybpiper_reference.fasta
 ```
-
-Results:
-* 
 
 **Step 4. Fix the target files**
 
@@ -444,14 +438,14 @@ Note: The `.ctl` file, as output by the command "hybpiper check_targetfile". Rep
 
 ```
 # update .ctl file
-hybpiper fix_targetfile --targetfile_dna mega353_asterales.fasta fix_targetfile_<date_time>.ctl --allow_gene_removal
+hybpiper fix_targetfile --targetfile_dna mega353_asterales.fasta fix_targetfile_2025-09-18-23_00_54.ctl --allow_gene_removal
 ```
 
 comp1061 
 
 ```
 # update .ctl file
-hybpiper fix_targetfile --targetfile_dna comp1061_hybpiper_reference.fasta fix_targetfile_<date_time>.ctl --allow_gene_removal
+hybpiper fix_targetfile --targetfile_dna comp1061_hybpiper_reference.fasta fix_targetfile_2025-09-23-00_15_23.ctl --allow_gene_removal
 ```
 
 Combine the `mega353_asterales_fixed.fasta` with `comp1061_fixed.fasta` => `targets_mega353_comp1061.fasta` 
@@ -460,4 +454,5 @@ Combine the `mega353_asterales_fixed.fasta` with `comp1061_fixed.fasta` => `targ
 cat comp1061_hybpiper_reference_fixed.fasta mega353_asterales_fixed.fasta > targets_mega353_comp1061.fasta
 ```
 
+Now we have an improved target file with both bait kits for read mapping. 
 
