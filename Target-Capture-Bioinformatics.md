@@ -343,6 +343,9 @@ If you are running the pilot, no changes needed. Otherwise, update with the samp
 
 Target FASTA files are provided as starting points here, but we will update and improve them in the next section before running HybPiper.
 
+6. Upload the raw sequences to `Bidens_phylogenomics/data/0_raw_sequences`
+
+There are several options (SFTP, scp, rsync) for uploading data to Koa and are described in the [wiki](https://uhawaii.atlassian.net/wiki/spaces/HPC/pages/9339086/SFTP+scp+rsync). The easiest but most time-consuming option is to upload manually with the web portal; while not feasible for large projects, it is a straightforward approach to getting sequence data into the project directory for small runs.  
 
 ## Improving the target file
 
