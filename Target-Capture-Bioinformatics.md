@@ -491,8 +491,8 @@ Run `sbatch ~/koa_scratch/Bidens_phylogenomics/scripts/trim.sh`:
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=8GB
 #SBATCH --job-name=trimmomatic_batch
-#SBATCH --output=../1_trimmed/logs/trimmomatic_%j.out
-#SBATCH --error=../1_trimmed/logs/trimmomatic_%j.err
+#SBATCH --output=../1_trimmed/trimmomatic_%j.out
+#SBATCH --error=../1_trimmed/trimmomatic_%j.err
 
 # Start: Run this from the 0_raw_sequences/Island directory
 
